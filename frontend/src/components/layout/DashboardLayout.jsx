@@ -1,0 +1,106 @@
+import React from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '@/context/AuthContext';
+
+const sidebarLinkClasses = ({ isActive }) =>
+  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+    isActive
+      ? 'bg-brand-600 text-white shadow-sm'
+      : 'text-ink-700 hover:bg-ink-100 hover:text-ink-900'
+  }`;
+
+/**
+ * Shell for the protected area: sidebar on desktop, top bar on mobile.
+ * Logout clears the session (AuthContext) and returns to the landing page.
+ */
+const DashboardLayout = ({ children }) => {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
+
+  const firstName = user?.fullName?.trim().split(/\s+/)[0];
+
+  const navItems = (
+    <>
+      <NavLink to="/dashboard" end className={sidebarLinkClasses}>
+        <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10-3a1 1 0 011-1h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1v-6z" />
+        </svg>
+        Dashboard
+      </NavLink>
+      <NavLink to="/" className={sidebarLinkClasses}>
+        <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10" />
+        </svg>
+        Back to site
+      </NavLink>
+    </>
+  );
+
+  return (
+    <div className="min-h-screen bg-ink-50 lg:flex">
+      {/* Desktop sidebar */}
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-ink-200/80 bg-white p-5 lg:flex">
+        <Link to="/" className="flex items-center gap-2.5 px-1" aria-label="CampusForge home">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9.5 12l2 2 3.5-4" />
+            </svg>
+          </span>
+          <span className="text-lg font-bold tracking-tight text-ink-900">
+            Campus<span className="text-brand-600">Forge</span>
+          </span>
+        </Link>
+
+        <nav className="mt-8 flex flex-col gap-1" aria-label="Dashboard">
+          {navItems}
+        </nav>
+
+        <div className="mt-auto border-t border-ink-100 pt-4">
+          {user && (
+            <div className="px-1 pb-3">
+              <p className="truncate text-sm font-semibold text-ink-900">{user.fullName}</p>
+              <p className="truncate text-xs text-ink-500">{user.email}</p>
+            </div>
+          )}
+          <button type="button" onClick={handleLogout} className="cf-btn-secondary w-full">
+            Log out
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile top bar */}
+      <header className="sticky top-0 z-40 border-b border-ink-200/80 bg-white/95 backdrop-blur lg:hidden">
+        <div className="container flex h-16 items-center justify-between gap-3">
+          <Link to="/" className="text-base font-bold tracking-tight text-ink-900">
+            Campus<span className="text-brand-600">Forge</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            {firstName && (
+              <span className="hidden max-w-[10rem] truncate text-sm font-medium text-ink-600 sm:inline">
+                {firstName}
+              </span>
+            )}
+            <button type="button" onClick={handleLogout} className="cf-btn-secondary !px-3 !py-2">
+              Log out
+            </button>
+          </div>
+        </div>
+        <nav className="container flex gap-2 pb-3" aria-label="Dashboard">
+          {navItems}
+        </nav>
+      </header>
+
+      <div className="min-w-0 flex-1">
+        <main className="container py-6 sm:py-8">{children}</main>
+      </div>
+    </div>
+  );
+};
+
+export default DashboardLayout;

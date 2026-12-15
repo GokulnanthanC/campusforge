@@ -61,14 +61,29 @@ const userSchema = new mongoose.Schema(
     skills: {
       type: [String],
       default: [],
+      validate: {
+        validator: (value) =>
+          Array.isArray(value) &&
+          value.length <= 20 &&
+          value.every((item) => typeof item === 'string' && item.length <= 50),
+        message: 'Skills must be at most 20 items of at most 50 characters each',
+      },
     },
     interests: {
       type: [String],
       default: [],
+      validate: {
+        validator: (value) =>
+          Array.isArray(value) &&
+          value.length <= 20 &&
+          value.every((item) => typeof item === 'string' && item.length <= 50),
+        message: 'Interests must be at most 20 items of at most 50 characters each',
+      },
     },
     profilePicture: {
       type: String,
       trim: true,
+      maxlength: [2048, 'Profile picture URL must be at most 2048 characters'],
       default: '',
     },
     bio: {

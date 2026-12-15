@@ -10,6 +10,9 @@ import About from '@/pages/About';
 import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
 import Dashboard from '@/pages/Dashboard';
+import MyProfile from '@/pages/profile/MyProfile';
+import EditProfile from '@/pages/profile/EditProfile';
+import StudentDiscovery from '@/pages/students/StudentDiscovery';
 import NotFound from '@/pages/NotFound';
 
 export default function App() {
@@ -40,17 +43,19 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Route>
 
-          {/* Authenticated area */}
+          {/* Authenticated area (shared shell via nested routes) */}
           <Route
-            path="/dashboard"
             element={
               <ProtectedRoute>
-                <DashboardLayout>
-                  <Dashboard />
-                </DashboardLayout>
+                <DashboardLayout />
               </ProtectedRoute>
             }
-          />
+          >
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/profile" element={<MyProfile />} />
+            <Route path="/profile/edit" element={<EditProfile />} />
+            <Route path="/students" element={<StudentDiscovery />} />
+          </Route>
         </Routes>
       </BrowserRouter>
     </AuthProvider>

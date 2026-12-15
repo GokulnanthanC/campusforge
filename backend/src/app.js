@@ -3,6 +3,7 @@ import cors from 'cors';
 import { rateLimit } from 'express-rate-limit';
 import healthRoutes from './routes/health.js';
 import authRoutes from './routes/auth.js';
+import userRoutes from './routes/users.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 
 const app = express();
@@ -56,6 +57,18 @@ app.get('/api/health', healthRoutes);
 
 // Auth routes
 app.use('/api/auth', authLimiter, loginLimiter, authRoutes);
+
+// User profile + discovery routes (authenticated; generally rate-limited
+// so the directory cannot be scraped in bulk).
+const usersLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => isTest,
+  message: { success: false, message: 'Too many requests. Please try again later.' },
+});
+app.use('/api/users', usersLimiter, userRoutes);
 
 // Unknown routes -> 404, then the centralized error handler.
 app.use('/api', notFound);

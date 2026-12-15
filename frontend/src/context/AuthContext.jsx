@@ -96,6 +96,16 @@ export const AuthProvider = ({ children }) => {
     [applySession, logout]
   );
 
+  /**
+   * Replace the cached user with a fresh server profile (e.g. after a
+   * profile update) without touching the token. No-op when signed out.
+   */
+  const refreshUser = useCallback((userData) => {
+    if (!userData) return;
+    setUser(userData);
+    writeStored(USER_KEY, userData, { json: true });
+  }, []);
+
   // Verify a restored token against the server exactly once on mount.
   useEffect(() => {
     const storedToken = readStored(TOKEN_KEY);
@@ -169,7 +179,16 @@ export const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, token, isAuthenticated, isLoading, sessionError, login, logout }}
+      value={{
+        user,
+        token,
+        isAuthenticated,
+        isLoading,
+        sessionError,
+        login,
+        logout,
+        refreshUser,
+      }}
     >
       {children}
     </AuthContext.Provider>

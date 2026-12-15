@@ -1,8 +1,7 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
-import mongoose from 'mongoose';
-import { Query } from 'mingo';
+import { installInMemoryUserDb } from './helpers/inMemoryUserDb.js';
 
 // Must be set before src/app.js and the token utils are imported:
 // - NODE_ENV=test disables rate limiting so the suite stays fast.
@@ -12,106 +11,15 @@ process.env.JWT_SECRET = 'test-secret-used-only-by-the-test-suite-0123456789abcd
 
 const TEST_PASSWORD = 'password123';
 
-// Test database: an in-memory store behind the exact Mongoose surface the
-// app uses (findOne/findById/deleteOne + the collection writes in save()).
-// mongodb-memory-server downloads and spawns a real mongod binary, which
-// this machine's security software refuses to launch from node_modules
-// (spawn UNKNOWN, errno -4094), so tests run against this store instead.
-// Everything above the persistence boundary is real: schema validators,
-// the bcrypt pre-save hook, comparePassword(), toJSON stripping, the
-// controllers, and protect's per-request lookup. Note: this store does
-// not enforce unique indexes (only a real MongoDB does), so the
-// duplicate-email test exercises the controller's pre-check, not the race.
-
-const store = new Map(); // _id (string) -> plain document object
-
-const matchesQuery = (doc, query) =>
-  new Query(query).test({ ...doc, _id: doc._id.toString() });
-
-const snapshot = (doc) => ({
-  ...doc,
-  _id: doc._id.toString(),
-  skills: [...(doc.skills || [])],
-  interests: [...(doc.interests || [])],
-});
-
-const findStored = (query) => {
-  for (const doc of store.values()) {
-    if (matchesQuery(doc, query)) return doc;
-  }
-  return null;
-};
-
-// A thenable stand-in for a Mongoose Query: supports .select('+password')
-// (records the projection) and resolves to a hydrated document (or null).
-const makeQuery = (produce) => {
-  let includePassword = false;
-  const query = {
-    select(projection) {
-      if (typeof projection === 'string' && projection.includes('+password')) {
-        includePassword = true;
-      }
-      return query;
-    },
-    then(onFulfilled, onRejected) {
-      return Promise.resolve()
-        .then(() => produce(includePassword))
-        .then(onFulfilled, onRejected);
-    },
-    catch(onRejected) {
-      return query.then(undefined, onRejected);
-    },
-  };
-  return query;
-};
-
-const hydrate = (stored, includePassword) => {
-  if (!stored) return null;
-  const data = snapshot(stored);
-  if (!includePassword) delete data.password;
-  return new User(data);
-};
-
-const installTestPersistence = () => {
-  User.findOne = (query) => makeQuery((include) => hydrate(findStored(query), include));
-  User.findById = (id) =>
-    makeQuery((include) => hydrate(findStored({ _id: id?.toString() }), include));
-  User.deleteOne = async (query) => {
-    const found = findStored(query);
-    if (!found) return { deletedCount: 0 };
-    store.delete(found._id.toString());
-    return { deletedCount: 1 };
-  };
-
-  // Mongoose 9 save(): validate -> pre-save hooks (bcrypt hashing,
-  // timestamps) -> this[modelCollectionSymbol].insertOne/updateOne.
-  // Only that final write is replaced with the in-memory store.
-  const collection = User.collection;
-  collection.insertOne = async (doc) => {
-    store.set(doc._id.toString(), snapshot(doc));
-    return { acknowledged: true, insertedId: doc._id };
-  };
-  collection.updateOne = async (filter, update) => {
-    const found = findStored(filter);
-    if (!found) return { acknowledged: true, matchedCount: 0, modifiedCount: 0 };
-    const next = { ...found };
-    for (const [path, value] of Object.entries(update.$set || {})) {
-      next[path] = value;
-    }
-    for (const path of Object.keys(update.$unset || {})) {
-      delete next[path];
-    }
-    store.set(found._id.toString(), next);
-    return { acknowledged: true, matchedCount: 1, modifiedCount: 1 };
-  };
-};
+// Test database: shared in-memory store (see tests/helpers/inMemoryUserDb.js
+// for why this replaces mongodb-memory-server and its known limitations).
 
 let app;
 let User;
 
 before(async () => {
   User = (await import('../src/models/User.js')).default;
-  installTestPersistence();
+  installInMemoryUserDb(User);
   app = (await import('../src/app.js')).default;
 });
 

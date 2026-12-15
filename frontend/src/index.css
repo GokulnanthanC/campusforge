@@ -1,3 +1,70 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-ink-50 text-ink-900 antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-brand-200 text-brand-950;
+  }
+}
+
+@layer components {
+  /* Shared building blocks used across pages (see components/ui). */
+  .cf-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold
+      transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500
+      focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .cf-btn-primary {
+    @apply cf-btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800;
+  }
+
+  .cf-btn-secondary {
+    @apply cf-btn border border-ink-200 bg-white text-ink-800 shadow-sm hover:bg-ink-50 active:bg-ink-100;
+  }
+
+  .cf-btn-ghost {
+    @apply cf-btn text-ink-700 hover:bg-ink-100 hover:text-ink-900 active:bg-ink-200;
+  }
+
+  .cf-btn-danger {
+    @apply cf-btn bg-red-600 text-white shadow-sm hover:bg-red-700 active:bg-red-800;
+  }
+
+  .cf-input {
+    @apply w-full rounded-lg border border-ink-300 bg-white px-3.5 py-2.5 text-sm text-ink-900
+      shadow-sm placeholder:text-ink-400 focus:border-brand-500 focus:outline-none
+      focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-ink-100;
+  }
+
+  .cf-input-error {
+    @apply border-red-400 focus:border-red-500 focus:ring-red-100;
+  }
+
+  .cf-label {
+    @apply mb-1.5 block text-sm font-medium text-ink-700;
+  }
+
+  .cf-field-error {
+    @apply mt-1.5 text-sm text-red-600;
+  }
+
+  .cf-card {
+    @apply rounded-xl2 border border-ink-200/80 bg-white shadow-card;
+  }
+
+  .cf-link {
+    @apply font-medium text-brand-600 underline-offset-2 hover:text-brand-700 hover:underline;
+  }
+}

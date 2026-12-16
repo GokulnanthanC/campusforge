@@ -228,9 +228,24 @@ describe('unknown routes', () => {
     assert.equal(res.body.success, false);
   });
 
-  it('health check still responds', async () => {
+  it('health check still responds with status, database, and uptime', async () => {
     const res = await request(app).get('/api/health');
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body, { status: 'ok' });
+    assert.equal(res.body.status, 'ok');
+    assert.ok(['connected', 'disconnected'].includes(res.body.database));
+    assert.equal(typeof res.body.uptime, 'number');
+  });
+
+  it('enforces CORS allowlist (allows configured origin, rejects unknown origin with 403)', async () => {
+    const allowed = await request(app)
+      .get('/api/health')
+      .set('Origin', 'http://localhost:5173');
+    assert.equal(allowed.status, 200);
+    assert.equal(allowed.headers['access-control-allow-origin'], 'http://localhost:5173');
+
+    const blocked = await request(app)
+      .get('/api/health')
+      .set('Origin', 'https://evil.example.com');
+    assert.equal(blocked.status, 403);
   });
 });

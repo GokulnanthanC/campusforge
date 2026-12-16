@@ -9,7 +9,10 @@ import GuestRoute from './GuestRoute.jsx';
 const renderWithAuth = (authValue, initialPath = '/dashboard') =>
   render(
     <AuthContext.Provider value={authValue}>
-      <MemoryRouter initialEntries={[initialPath]}>
+      <MemoryRouter
+        initialEntries={[initialPath]}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
         <Routes>
           <Route
             path="/dashboard"

@@ -13,12 +13,22 @@ import Dashboard from '@/pages/Dashboard';
 import MyProfile from '@/pages/profile/MyProfile';
 import EditProfile from '@/pages/profile/EditProfile';
 import StudentDiscovery from '@/pages/students/StudentDiscovery';
+import ExploreProjects from '@/pages/projects/ExploreProjects';
+import CreateProject from '@/pages/projects/CreateProject';
+import ProjectDetails from '@/pages/projects/ProjectDetails';
+import MyProjects from '@/pages/projects/MyProjects';
+import EditProject from '@/pages/projects/EditProject';
+import MyJoinRequests from '@/pages/projects/MyJoinRequests';
+import IncomingRequests from '@/pages/projects/IncomingRequests';
+import ProjectTasks from '@/pages/projects/ProjectTasks';
+import Notifications from '@/pages/Notifications';
+import AiIdeaGenerator from '@/pages/ai/AiIdeaGenerator';
 import NotFound from '@/pages/NotFound';
 
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <Routes>
           {/* Public pages inside the Navbar/Footer shell */}
           <Route element={<PublicLayout />}>
@@ -52,6 +62,17 @@ export default function App() {
             }
           >
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/projects" element={<ExploreProjects />} />
+            <Route path="/projects/new" element={<CreateProject />} />
+            <Route path="/projects/mine" element={<MyProjects />} />
+            <Route path="/projects/:id/requests" element={<IncomingRequests />} />
+            <Route path="/projects/:id/tasks" element={<ProjectTasks />} />
+            <Route path="/projects/:id/edit" element={<EditProject />} />
+            <Route path="/projects/:id" element={<ProjectDetails />} />
+            <Route path="/join-requests/my" element={<MyJoinRequests />} />
+            <Route path="/join-requests/incoming" element={<IncomingRequests />} />
+            <Route path="/notifications" element={<Notifications />} />
+            <Route path="/ai/ideas" element={<AiIdeaGenerator />} />
             <Route path="/profile" element={<MyProfile />} />
             <Route path="/profile/edit" element={<EditProfile />} />
             <Route path="/students" element={<StudentDiscovery />} />

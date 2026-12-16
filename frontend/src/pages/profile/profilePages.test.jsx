@@ -32,7 +32,10 @@ const renderPage = ({ profileElement, editElement, initialPath = '/profile' }) =
   const refreshUser = vi.fn();
   const utils = render(
     <AuthContext.Provider value={{ refreshUser, login: vi.fn(), logout: vi.fn() }}>
-      <MemoryRouter initialEntries={[initialPath]}>
+      <MemoryRouter
+        initialEntries={[initialPath]}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
         <Routes>
           <Route path="/profile" element={profileElement} />
           <Route path="/profile/edit" element={editElement} />

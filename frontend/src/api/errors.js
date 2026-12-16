@@ -53,6 +53,18 @@ export const getApiError = (error) => {
         details: null,
         status,
       };
+    case 503:
+      return {
+        message: serverMessage || 'This service is temporarily unavailable. Please try again later.',
+        details: null,
+        status,
+      };
+    case 504:
+      return {
+        message: 'The request timed out. Please try again.',
+        details: null,
+        status,
+      };
     default:
       if (status >= 500) {
         return {

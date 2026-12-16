@@ -5,15 +5,25 @@ export const USER_STORAGE_KEY = 'campusforge_user';
 
 const AUTH_ENDPOINTS = ['/auth/login', '/auth/register'];
 
+const getConfiguredApiOrigin = () => {
+  const baseUrl = import.meta.env.VITE_API_BASE_URL;
+  if (!baseUrl) return null;
+  try {
+    return new URL(baseUrl, window.location.origin).origin;
+  } catch {
+    return null;
+  }
+};
+
 /**
- * True when a request targets our own API (relative path under /api or an
- * explicit same-origin API URL). The stored JWT must never be attached to
- * third-party or absolute external URLs.
+ * True when a request targets our own frontend origin or the configured
+ * VITE_API_BASE_URL origin. The stored JWT must never be attached to
+ * arbitrary third-party URLs.
  */
 const isSameOriginApiRequest = (config) => {
   const url = config?.url || '';
 
-  // Relative URLs resolve against baseURL (/api) on our own origin.
+  // Relative URLs resolve against baseURL (/api or VITE_API_BASE_URL).
   if (!/^https?:\/\//i.test(url) && !url.startsWith('//')) {
     return true;
   }
@@ -23,7 +33,11 @@ const isSameOriginApiRequest = (config) => {
       ? new URL(config.baseURL, window.location.origin)
       : new URL(window.location.href);
     const resolved = new URL(url, base);
-    return resolved.origin === window.location.origin;
+    const apiOrigin = getConfiguredApiOrigin();
+    return (
+      resolved.origin === window.location.origin ||
+      (apiOrigin !== null && resolved.origin === apiOrigin)
+    );
   } catch {
     return false;
   }
@@ -45,7 +59,8 @@ export const clearStoredSession = () => {
 };
 
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  baseURL: (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, ''),
+  timeout: 30000,
   // Auth is Bearer-header based (no cookies), so credentials mode isn't needed.
 });
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
+import useScrollReveal from '@/hooks/useScrollReveal';
 
 const features = [
   {
@@ -11,7 +12,7 @@ const features = [
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
-        d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 014-4h4a4 4 0 014 4v2m-1-9a4 4 0 10-4-4m4 4a4 4 0 01-4-4m4 4v.01M9 11a4 4 0 100-8 4 4 0 000 8z"
+        d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 014-4h4a4 4 0 014 4v2m-1-9a4 4 0 10-4-4m4 4a4 4 0 014-4m4 4v.01M9 11a4 4 0 100-8 4 4 0 000 8z"
       />
     ),
   },
@@ -23,7 +24,7 @@ const features = [
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
-        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2m-4-3v4m0 0H9m2 0h2m-6 4l2 2 4-4"
+        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 002-2h-2m-4-3v4m0 0H9m2 0h2m-6 4l2 2 4-4"
       />
     ),
   },
@@ -68,15 +69,29 @@ const steps = [
   },
 ];
 
+/**
+ * Landing page with a subtle animated gradient and scroll-reveal
+ * (IntersectionObserver + .cf-reveal/.cf-in) for the feature cards.
+ */
 const Landing = () => {
   const { isAuthenticated } = useAuth();
+
+  // Observe the feature cards and animate them in when scrolled
+  // into view. The hook handles IntersectionObserver absence and
+  // prefers-reduced-motion.
+  useScrollReveal('.cf-reveal');
+
   const primaryCta = isAuthenticated ? '/dashboard' : '/register';
   const primaryLabel = isAuthenticated ? 'Go to your dashboard' : 'Create free account';
 
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-ink-50">
+      <section
+        className={`relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-ink-50 ${
+          isAuthenticated ? 'cf-hero-glow' : ''
+        }`}
+      >
         <div className="container py-16 text-center sm:py-24">
           <p className="mx-auto mb-5 inline-flex items-center rounded-full border border-brand-100 bg-white px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-brand-700 shadow-sm">
             AI-powered student collaboration
@@ -118,7 +133,10 @@ const Landing = () => {
         </div>
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((feature) => (
-            <article key={feature.title} className="cf-card p-6 transition-shadow hover:shadow-lift">
+            <article
+              key={feature.title}
+              className="cf-card p-6 transition-shadow hover:shadow-lift cf-reveal"
+            >
               <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                 <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                   {feature.icon}

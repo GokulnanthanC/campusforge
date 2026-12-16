@@ -26,6 +26,14 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
+  // Mongoose invalid ObjectId / cast error.
+  if (err.name === 'CastError') {
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid identifier format.',
+    });
+  }
+
   // MongoDB unique-index violation (duplicate email etc.).
   if (err.code === 11000) {
     const field = Object.keys(err.keyValue || {})[0];

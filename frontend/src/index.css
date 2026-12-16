@@ -18,6 +18,82 @@
   }
 }
 
+/* Scroll reveal: elements with .cf-reveal start hidden and animate in
+   when scrolled into view (IntersectionObserver adds .cf-in). */
+.cf-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.cf-reveal.cf-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Respect users who prefer reduced motion: show immediately. */
+@media (prefers-reduced-motion: reduce) {
+  .cf-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Landing hero: gentle animated gradient + slow fade for the badge. */
+@keyframes cf-gradient-pan {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.cf-hero-glow {
+  background: linear-gradient(
+    120deg,
+    #eef2ff 0%,
+    #ffffff 30%,
+    #eef2ff 60%,
+    #ffffff 100%
+  );
+  background-size: 200% 100%;
+  animation: cf-gradient-pan 12s ease-in-out infinite alternate;
+}
+
+@keyframes cf-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cf-fade-up {
+  animation: cf-fade-up 0.5s ease-out both;
+}
+
+/* Stagger children of a .cf-fade-up parent by index. */
+.cf-fade-up > :nth-child(2) { animation-delay: 0.08s; }
+.cf-fade-up > :nth-child(3) { animation-delay: 0.16s; }
+.cf-fade-up > :nth-child(4) { animation-delay: 0.24s; }
+.cf-fade-up > :nth-child(5) { animation-delay: 0.32s; }
+.cf-fade-up > :nth-child(6) { animation-delay: 0.4s; }
+
 @layer components {
   /* Shared building blocks used across pages (see components/ui). */
   .cf-btn {

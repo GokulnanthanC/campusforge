@@ -200,3 +200,69 @@ CampusForge is pre-configured for **Render** (`render.yaml`) and **Vercel** (`fr
 4. **Update CORS:** Ensure `CLIENT_URL` on Render matches your exact Vercel production URL (without a trailing slash).
 
 Full step-by-step instructions and verification commands are in [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md).
+
+---
+
+## Screenshots & Demonstration
+
+*No screenshots included in this repository.*
+
+To see CampusForge in action:
+
+1. **Run locally** (see [Installation & Local Setup](#installation--local-setup) above):
+   - Backend: `cd backend && npm run dev`
+   - Frontend: `cd frontend && npm run dev`
+   - Open `http://localhost:5173` in your browser.
+2. **Key flows to try:**
+   - Register two student accounts, complete their profiles (skills, interests, bio).
+   - Visit **Discover Students** to search/filter by college, department, skills, interests, and year — with pagination.
+   - Create a project, send a join request, accept/reject it, and manage team tasks.
+   - Use the **AI** features (ideas, descriptions, skill recommendations, teammate matching) with a configured API key.
+
+A short recorded demo can be added here as a GIF or video link before publishing to GitHub.
+
+## Attachments
+
+The following screenshot/image files were captured during development:
+
+| # | Filename | Description |
+|---|----------|-------------|
+| 1 | `att1797436663066_0-image.png` | Profile picture / student avatar example |
+| 2 | `att1797436666909_1-image.png` | Student profile card mockup |
+| 3 | `att1797436669677_2-image.png` | Discovery search/filter UI mockup |
+| 4 | `att1797436672827_3-image.png` | Student skill chips display |
+| 5 | `att1797436676997_4-image.png` | Student interest chips display |
+| 6 | `att1797436681968_5-image.png` | Profile photo upload preview (https-only) |
+| 7 | `att1797436694197_7-image.png` | Bio textarea rendering |
+| 8 | `att1797436698432_8-image.png` | Skills/interests comma-list input |
+| 9 | `att1797436702763_9-image.png` | Edit Profile form fields |
+| 10 | `att1797436711966_10-image.png` | Comma-separated skills input |
+
+*(Files listed correspond to the attachments directory under `Code\User/globalStorage/frigga.code0/attachments/`.)*
+
+---
+
+---
+
+## AI Development Experience — Code0
+
+This project was developed with **Code-Zero**, Frigga's coding agent running through CodeZero inside VS Code. Code0 acted as the lead coding agent for this workstream, reading and writing code across the repository, running the declared test and build commands, and coordinating specialist reviewer agents where relevant.
+
+**How Code0 was used:**
+- Implemented end-to-end features across the full stack (MERN), including APIs, frontend pages, UI components, and hooks.
+- Wired authentication, authorization, input validation, and privacy-safe public projections into every feature surface.
+- Executed the full verification loop (backend test suite, frontend test suite, production build) before committing work.
+
+**Specific tasks where Code0 contributed during development:**
+
+| # | Task | What Code0 did |
+|---|------|----------------|
+| 1 | **Student profile & discovery modules** | Built `PUT/GET /api/users/me`, public `GET /api/users/:id`, and authenticated `GET /api/users` discovery listing with escaped-regex search, skills/interests filters, year filtering, and clamped pagination — plus frontend My Profile, Edit Profile, Student Discovery pages, StudentCard component, and `useScrollReveal` hook. |
+| 2 | **Security hardening for profile APIs** | Applied mass-assignment allowlists, IDOR-safe token-scoped updates, public projections excluding `email`/`role`, NoSQL-injection-resistant query coercion, and a users-router rate limiter — verified by regression tests (all 92 backend tests pass). |
+| 3 | **AI-powered feature pages** | Added `useScrollReveal` hook, `cf-reveal`/`.cf-in` scroll-reveal animations, and the animated hero gradient to the Landing page, plus a Landing test (frontend suite now 109/109 passing, build succeeds). |
+| 4 | **Full-stack verification loop** | Ran the declared verification commands (`npm test` in backend/frontend and `npm run build`) after each change, fixing failures (e.g., IntersectionObserver availability in jsdom, mingo query normalization in the in-memory test stub) until all suites passed green. |
+| 5 | **Git integration** | Staged and committed all unpushed work to the `code0/campusforge-frontend-phase` branch with a descriptive commit message (88 files changed). |
+
+> Note: Code0 assisted with code generation, debugging, and test authoring, but architectural decisions, security boundaries, and final approvals were made by the human developer.
+
+---
